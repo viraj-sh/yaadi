@@ -16,9 +16,9 @@ class AppError(Exception):
         return {"code": self.code, "message": self.message}
 
 
-
 class AppNotStarted(AppError):
     code = "app_not_started"
+
 
 class DatabaseError(AppError):
     code = "database_error"

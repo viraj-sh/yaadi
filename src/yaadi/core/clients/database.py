@@ -24,6 +24,7 @@ def _enable_foreign_keys(connection, _record) -> None:
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
 
+
 class Database:
     def __init__(self, config: Settings) -> None:
         self._config = config
@@ -38,11 +39,15 @@ class Database:
         if self._engine is not None:
             return
         url = self._config.database_url.get_secret_value()
-        self._engine = create_async_engine(url=url, pool_pre_ping=True, echo=self._config.database_echo)
+        self._engine = create_async_engine(
+            url=url, pool_pre_ping=True, echo=self._config.database_echo
+        )
         if self._engine.dialect.name == "sqlite":
             event.listen(self._engine.sync_engine, "connect", _enable_foreign_keys)
-            
-        self._sessions = async_sessionmaker(bind=self._engine, expire_on_commit=False, class_=AsyncSession)
+
+        self._sessions = async_sessionmaker(
+            bind=self._engine, expire_on_commit=False, class_=AsyncSession
+        )
 
     async def close(self) -> None:
         if self._engine is None:
@@ -59,7 +64,6 @@ class Database:
         except SQLAlchemyError as exc:
             raise DatabaseError("Could not create database tables") from exc
 
-
     @asynccontextmanager
     async def session(self) -> AsyncGenerator[AsyncSession]:
         if self._sessions is None:
@@ -69,6 +73,3 @@ class Database:
                 yield session
         except SQLAlchemyError as exc:
             raise DatabaseError("Database operation failed") from exc
-
-
-

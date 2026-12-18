@@ -15,6 +15,6 @@ class SystemService:
         try:
             async with self._db.session() as session:
                 await database.ping(session)
-        except (DatabaseError, OSError):
+        except DatabaseError, OSError:
             return Health(database=False)
         return Health(database=True)

@@ -8,14 +8,13 @@ from yaadi.core.user import UserService
 
 
 class App:
-    def __init__(self, config: Settings| None = None) -> None:
+    def __init__(self, config: Settings | None = None) -> None:
         self._config = config or Settings()
         self._stack = AsyncExitStack()
         self._started = False
 
         self._system: SystemService | None = None
         self._user: UserService | None = None
-
 
     @property
     def system(self) -> SystemService:
@@ -33,10 +32,10 @@ class App:
         if self._started:
             return self
         try:
-           res = await lifecycle.start(config=self._config, stack=self._stack)
+            res = await lifecycle.start(config=self._config, stack=self._stack)
         except BaseException:
-           await self._stack.aclose()
-           raise
+            await self._stack.aclose()
+            raise
 
         self._started = True
 
@@ -54,4 +53,3 @@ class App:
 
     async def __aexit__(self, *exc_info) -> None:
         await self.close()
-
