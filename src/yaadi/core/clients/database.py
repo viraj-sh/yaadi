@@ -9,9 +9,14 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.orm import DeclarativeBase
 
 from yaadi.core.config import Settings
 from yaadi.core.errors import AppNotStarted, DatabaseError
+
+
+class Base(DeclarativeBase):
+    pass
 
 
 def _enable_foreign_keys(connection, _record) -> None:
@@ -44,6 +49,16 @@ class Database:
             return
         await self._engine.dispose()
         self._engine = self._sessions = None
+
+    async def create_all(self) -> None:
+        if self._engine is None:
+            raise AppNotStarted("Database not started")
+        try:
+            async with self._engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+        except SQLAlchemyError as exc:
+            raise DatabaseError("Could not create database tables") from exc
+
 
     @asynccontextmanager
     async def session(self) -> AsyncGenerator[AsyncSession]:

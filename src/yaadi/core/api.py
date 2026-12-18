@@ -4,6 +4,7 @@ from yaadi.core import lifecycle
 from yaadi.core.config import Settings
 from yaadi.core.errors import AppNotStarted
 from yaadi.core.system import SystemService
+from yaadi.core.user import UserService
 
 
 class App:
@@ -11,13 +12,22 @@ class App:
         self._config = config or Settings()
         self._stack = AsyncExitStack()
         self._started = False
+
         self._system: SystemService | None = None
+        self._user: UserService | None = None
+
 
     @property
     def system(self) -> SystemService:
         if not self._started or self._system is None:
             raise AppNotStarted("App not started")
         return self._system
+
+    @property
+    def user(self) -> UserService:
+        if not self._started or self._user is None:
+            raise AppNotStarted("App not started")
+        return self._user
 
     async def start(self) -> App:
         if self._started:
@@ -31,6 +41,7 @@ class App:
         self._started = True
 
         self._system = SystemService(res.db)
+        self._user = UserService(res.db)
         return self
 
     async def close(self) -> None:

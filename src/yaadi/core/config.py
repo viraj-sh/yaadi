@@ -8,3 +8,4 @@ class Settings(BaseSettings):
     # Database
     database_url: SecretStr = SecretStr("sqlite+aiosqlite:///./yaadi.db")
     database_echo: bool = False
+    database_auto_create: bool = False
