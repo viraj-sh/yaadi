@@ -6,7 +6,7 @@ from yaadi.core.clients import Database
 from yaadi.core.user import database
 from yaadi.core.user.errors import UserNotFound
 from yaadi.core.user.model import UserRow
-from yaadi.core.user.schema import User, UserCreate
+from yaadi.core.user.schema import User, UserCreate, UserUpdate
 
 
 class UserService:
@@ -34,6 +34,14 @@ class UserService:
         async with self._db.session() as session:
             rows = await database.list_all(session, limit=limit, offset=offset)
         return [User.model_validate(row) for row in rows]
+
+    async def update(self, user_id: uuid.UUID, data: UserUpdate) -> User:
+        values = data.model_dump(exclude_none=True)
+        async with self._db.session() as session:
+            row = await self._require(session, user_id=user_id)
+            if values:
+                await database.update(session, row=row, values=values)
+        return User.model_validate(row)
 
     @staticmethod
     async def _require(session: AsyncSession, user_id: uuid.UUID) -> UserRow:

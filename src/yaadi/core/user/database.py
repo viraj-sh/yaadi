@@ -27,3 +27,12 @@ async def get_by_email(session: AsyncSession, *, email: str) -> UserRow | None:
 async def list_all(session: AsyncSession, *, limit: int, offset: int) -> list[UserRow]:
     result: ScalarResult[UserRow] = await session.scalars(select(UserRow).order_by(UserRow.created_at, UserRow.id).limit(limit).offset(offset))
     return list(result.all())
+
+async def update(session: AsyncSession, *, row: UserRow, values: dict) -> UserRow:
+    for key, value in values.items():
+        setattr(row, key, value)
+    try:
+        await session.flush()
+    except IntegrityError as exc:
+        raise UserAlreadyExists("a user with this email already exists") from exc
+    return row
