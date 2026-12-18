@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import ScalarResult, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,3 +23,7 @@ async def get(session: AsyncSession, *, user_id: uuid.UUID) -> UserRow | None:
 async def get_by_email(session: AsyncSession, *, email: str) -> UserRow | None:
     result = await session.execute(select(UserRow).where(func.lower(UserRow.email) == email.lower()))
     return result.scalar_one_or_none()
+
+async def list_all(session: AsyncSession, *, limit: int, offset: int) -> list[UserRow]:
+    result: ScalarResult[UserRow] = await session.scalars(select(UserRow).order_by(UserRow.created_at, UserRow.id).limit(limit).offset(offset))
+    return list(result.all())

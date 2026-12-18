@@ -29,6 +29,11 @@ class UserService:
         if row is None:
             raise UserNotFound(f"user with email {email} not found")
         return User.model_validate(row)
+    
+    async def list_all(self, limit: int = 50, offset: int = 0) -> list[User]:
+        async with self._db.session() as session:
+            rows = await database.list_all(session, limit=limit, offset=offset)
+        return [User.model_validate(row) for row in rows]
 
     @staticmethod
     async def _require(session: AsyncSession, user_id: uuid.UUID) -> UserRow:
