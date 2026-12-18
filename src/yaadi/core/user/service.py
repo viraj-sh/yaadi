@@ -23,6 +23,13 @@ class UserService:
             row = await self._require(session, user_id = user_id)
         return User.model_validate(row)
 
+    async def get_by_email(self, email: str) -> User:
+        async with self._db.session() as session:
+            row = await database.get_by_email(session, email=email)
+        if row is None:
+            raise UserNotFound(f"user with email {email} not found")
+        return User.model_validate(row)
+
     @staticmethod
     async def _require(session: AsyncSession, user_id: uuid.UUID) -> UserRow:
         row = await database.get(session, user_id=user_id)

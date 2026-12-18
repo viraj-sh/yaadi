@@ -1,5 +1,6 @@
 import uuid
 
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,3 +19,7 @@ async def add(session: AsyncSession, *, email: str, password_hash: str, username
 
 async def get(session: AsyncSession, *, user_id: uuid.UUID) -> UserRow | None:
     return await session.get(UserRow, user_id)
+
+async def get_by_email(session: AsyncSession, *, email: str) -> UserRow | None:
+    result = await session.execute(select(UserRow).where(func.lower(UserRow.email) == email.lower()))
+    return result.scalar_one_or_none()
