@@ -43,6 +43,11 @@ class UserService:
                 await database.update(session, row=row, values=values)
         return User.model_validate(row)
 
+    async def delete(self, user_id: uuid.UUID) -> None:
+        async with self._db.session() as session:
+            row = await self._require(session, user_id = user_id)
+            await database.delete(session, row=row)
+
     @staticmethod
     async def _require(session: AsyncSession, user_id: uuid.UUID) -> UserRow:
         row = await database.get(session, user_id=user_id)

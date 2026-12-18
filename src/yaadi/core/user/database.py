@@ -36,3 +36,7 @@ async def update(session: AsyncSession, *, row: UserRow, values: dict) -> UserRo
     except IntegrityError as exc:
         raise UserAlreadyExists("a user with this email already exists") from exc
     return row
+
+async def delete(session: AsyncSession, *,row: UserRow) -> None:
+    await session.delete(row)
+    await session.flush()
