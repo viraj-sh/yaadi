@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,3 +16,5 @@ async def add(session: AsyncSession, *, email: str, password_hash: str, username
         raise UserAlreadyExists("a user with this email already exists") from exc
     return row
 
+async def get(session: AsyncSession, *, user_id: uuid.UUID) -> UserRow | None:
+    return await session.get(UserRow, user_id)
