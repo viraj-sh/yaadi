@@ -5,6 +5,7 @@ from yaadi.core.config import Settings
 from yaadi.core.errors import AppNotStarted
 from yaadi.core.system import SystemService
 from yaadi.core.user import UserService
+from yaadi.core.workspace import WorkspaceService
 
 
 class App:
@@ -15,6 +16,7 @@ class App:
 
         self._system: SystemService | None = None
         self._user: UserService | None = None
+        self._workspace: WorkspaceService | None = None
 
     @property
     def system(self) -> SystemService:
@@ -27,6 +29,12 @@ class App:
         if not self._started or self._user is None:
             raise AppNotStarted("App not started")
         return self._user
+
+    @property
+    def workspace(self) -> WorkspaceService:
+        if not self._started or self._workspace is None:
+            raise AppNotStarted("App not started")
+        return self._workspace
 
     async def start(self) -> App:
         if self._started:
@@ -41,6 +49,7 @@ class App:
 
         self._system = SystemService(res.db)
         self._user = UserService(res.db)
+        self._workspace = WorkspaceService(res.db)
         return self
 
     async def close(self) -> None:
