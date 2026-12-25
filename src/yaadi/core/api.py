@@ -3,6 +3,7 @@ from contextlib import AsyncExitStack
 from yaadi.core import lifecycle
 from yaadi.core.config import Settings
 from yaadi.core.errors import AppNotStarted
+from yaadi.core.list import ListService
 from yaadi.core.system import SystemService
 from yaadi.core.user import UserService
 from yaadi.core.workspace import WorkspaceService
@@ -17,6 +18,7 @@ class App:
         self._system: SystemService | None = None
         self._user: UserService | None = None
         self._workspace: WorkspaceService | None = None
+        self._list: ListService | None = None
 
     @property
     def system(self) -> SystemService:
@@ -36,6 +38,12 @@ class App:
             raise AppNotStarted("App not started")
         return self._workspace
 
+    @property
+    def list(self) -> ListService:
+        if not self._started or self._list is None:
+            raise AppNotStarted("App not started")
+        return self._list
+
     async def start(self) -> App:
         if self._started:
             return self
@@ -50,6 +58,7 @@ class App:
         self._system = SystemService(res.db)
         self._user = UserService(res.db)
         self._workspace = WorkspaceService(res.db)
+        self._list = ListService(res.db)
         return self
 
     async def close(self) -> None:
