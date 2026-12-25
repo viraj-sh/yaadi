@@ -17,44 +17,93 @@ class ListService:
 
     async def create(self, data: ListCreate) -> List:
         async with self._db.session() as session:
-            if await workspace_get(session, user_id=data.user_id, workspace_id=data.workspace_id) is None:
+            if (
+                await workspace_get(
+                    session, user_id=data.user_id, workspace_id=data.workspace_id
+                )
+                is None
+            ):
                 raise WorkspaceNotFound(f"workspace {data.workspace_id} not found")
-            row = await database.add(session, user_id=data.user_id, workspace_id=data.workspace_id, list_name=data.name)
+            row = await database.add(
+                session,
+                user_id=data.user_id,
+                workspace_id=data.workspace_id,
+                list_name=data.name,
+            )
         return List.model_validate(row)
 
-    async def get(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID) -> List:
+    async def get(
+        self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID
+    ) -> List:
         async with self._db.session() as session:
-            row = await self._require(session, user_id=user_id, workspace_id=workspace_id, list_id=list_id)
+            row = await self._require(
+                session, user_id=user_id, workspace_id=workspace_id, list_id=list_id
+            )
         return List.model_validate(row)
 
-    async def get_by_name(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_name: str) -> list[List]:
+    async def get_by_name(
+        self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_name: str
+    ) -> list[List]:
         async with self._db.session() as session:
-            rows = await database.get_by_name(session, user_id=user_id, workspace_id=workspace_id, list_name=list_name)
+            rows = await database.get_by_name(
+                session, user_id=user_id, workspace_id=workspace_id, list_name=list_name
+            )
         return [List.model_validate(row) for row in rows]
 
-    async def get_all(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, limit: int = 50, offset: int = 0) -> list[List]:
+    async def get_all(
+        self,
+        *,
+        user_id: uuid.UUID,
+        workspace_id: uuid.UUID,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[List]:
         async with self._db.session() as session:
-            rows = await database.get_all(session, user_id=user_id, workspace_id=workspace_id, limit=limit, offset=offset)
+            rows = await database.get_all(
+                session,
+                user_id=user_id,
+                workspace_id=workspace_id,
+                limit=limit,
+                offset=offset,
+            )
         return [List.model_validate(row) for row in rows]
 
-    async def update(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID, data: ListUpdate) -> List:
+    async def update(
+        self,
+        *,
+        user_id: uuid.UUID,
+        workspace_id: uuid.UUID,
+        list_id: uuid.UUID,
+        data: ListUpdate,
+    ) -> List:
         values = data.model_dump(exclude_none=True)
         async with self._db.session() as session:
-            row = await self._require(session, user_id=user_id, workspace_id=workspace_id, list_id=list_id)
+            row = await self._require(
+                session, user_id=user_id, workspace_id=workspace_id, list_id=list_id
+            )
             if values:
                 await database.update(session, row=row, values=values)
         return List.model_validate(row)
 
-    async def delete(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID) -> None:
+    async def delete(
+        self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID
+    ) -> None:
         async with self._db.session() as session:
-            row = await self._require(session, user_id=user_id, workspace_id=workspace_id, list_id=list_id)
+            row = await self._require(
+                session, user_id=user_id, workspace_id=workspace_id, list_id=list_id
+            )
             await database.delete(session, row=row)
-        
-            
 
     @staticmethod
-    async def _require(session: AsyncSession, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID) -> ListRow:
-        row = await database.get(session, user_id=user_id, workspace_id = workspace_id, list_id=list_id)
+    async def _require(
+        session: AsyncSession,
+        user_id: uuid.UUID,
+        workspace_id: uuid.UUID,
+        list_id: uuid.UUID,
+    ) -> ListRow:
+        row = await database.get(
+            session, user_id=user_id, workspace_id=workspace_id, list_id=list_id
+        )
         if row is None:
             raise ListNotFound(f"list {list_id} not found")
         return row

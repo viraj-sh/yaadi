@@ -20,6 +20,7 @@ class WorkspaceCreate(BaseModel):
     name: str = Field(min_length=1, max_length=64)
     description: str | None = Field(default=None, max_length=256)
 
+
 class WorkspaceUpdate(BaseModel):
-    name: str | None = Field(default = None, min_length=1, max_length=64)
+    name: str | None = Field(default=None, min_length=1, max_length=64)
     description: str | None = Field(default=None, max_length=256)

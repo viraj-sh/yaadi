@@ -14,8 +14,8 @@ def _now() -> datetime:
 class WorkspaceRow(Base):
     __tablename__ = "workspaces"
     __table_args__ = (
-    UniqueConstraint("user_id", "name", name="uq_workspaces_user_id_name"),
-)
+        UniqueConstraint("user_id", "name", name="uq_workspaces_user_id_name"),
+    )
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid4, nullable=False
     )

@@ -34,27 +34,41 @@ class WorkspaceService:
             )
         return Workspace.model_validate(row)
 
-    async def get_by_name(self, user_id: uuid.UUID,  workspace_name: str) -> list[Workspace]:
+    async def get_by_name(
+        self, user_id: uuid.UUID, workspace_name: str
+    ) -> list[Workspace]:
         async with self._db.session() as session:
-            rows = await database.get_by_name(session, user_id=user_id,  workspace_name=workspace_name)
+            rows = await database.get_by_name(
+                session, user_id=user_id, workspace_name=workspace_name
+            )
         return [Workspace.model_validate(row) for row in rows]
 
-    async def get_all(self, user_id: uuid.UUID, limit: int = 50, offset: int = 0) -> list[Workspace]:
+    async def get_all(
+        self, user_id: uuid.UUID, limit: int = 50, offset: int = 0
+    ) -> list[Workspace]:
         async with self._db.session() as session:
-            rows = await database.get_all(session, limit=limit, offset=offset, user_id = user_id)
+            rows = await database.get_all(
+                session, limit=limit, offset=offset, user_id=user_id
+            )
         return [Workspace.model_validate(row) for row in rows]
 
-    async def update(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, data: WorkspaceUpdate) -> Workspace:
+    async def update(
+        self, *, user_id: uuid.UUID, workspace_id: uuid.UUID, data: WorkspaceUpdate
+    ) -> Workspace:
         values = data.model_dump(exclude_none=True)
         async with self._db.session() as session:
-            row = await self._require(session, user_id=user_id, workspace_id=workspace_id)
+            row = await self._require(
+                session, user_id=user_id, workspace_id=workspace_id
+            )
             if values:
                 await database.update(session, row=row, values=values)
         return Workspace.model_validate(row)
 
     async def delete(self, *, user_id: uuid.UUID, workspace_id: uuid.UUID) -> None:
         async with self._db.session() as session:
-            row = await self._require(session, user_id=user_id, workspace_id =workspace_id)
+            row = await self._require(
+                session, user_id=user_id, workspace_id=workspace_id
+            )
             await database.delete(session, row=row)
 
     @staticmethod

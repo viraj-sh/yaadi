@@ -14,10 +14,12 @@ class List(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+
 class ListCreate(BaseModel):
     user_id: uuid.UUID
     workspace_id: uuid.UUID
-    name: str = Field(min_length = 1, max_length = 64)
+    name: str = Field(min_length=1, max_length=64)
+
 
 class ListUpdate(BaseModel):
-    name: str | None = Field(default = None, min_length=1, max_length=64)
+    name: str | None = Field(default=None, min_length=1, max_length=64)
