@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Item(BaseModel):
-    model_config = ConfigDict(frozen=True, from_attributes=False)
+    model_config = ConfigDict(frozen=True, from_attributes=True)
 
     id: uuid.UUID
     user_id: uuid.UUID

@@ -6,20 +6,23 @@ Yaadi is a minimal, cross-platform todo app that helps you organize your tasks i
 
 </div>
 
+## Current Features
+
+- [x] List management within workspaces
+- [x] Workspace-based organization
+
 ## Planned Features
 
 - JWT authentication with access and refresh tokens
 - Password reset via email
 - User registration, profile updates, and account deletion
 - API key management with optional expiry
-- Workspace-based organization
-- List management within workspaces
 - Item management with label, description, priority, deadline, tags, subtasks, and completion tracking
 - Bulk item actions
 - Light and dark mode
 - MCP server support
 - OAuth authentication with Google and GitHub
-- Email verification 
+- Email verification
 - Email reminders.
 - AI-assisted task creation.
 - AI chat integration.
@@ -30,4 +33,3 @@ Yaadi is a minimal, cross-platform todo app that helps you organize your tasks i
 - Additional productivity and organization features.
 
 > Current State: Development
-
