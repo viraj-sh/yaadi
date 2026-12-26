@@ -1,6 +1,7 @@
 from contextlib import AsyncExitStack
 
 from yaadi.core import lifecycle
+from yaadi.core.auth import AuthService
 from yaadi.core.config import Settings
 from yaadi.core.errors import AppNotStarted
 from yaadi.core.item import ItemService
@@ -17,6 +18,7 @@ class App:
         self._started = False
 
         self._system: SystemService | None = None
+        self._auth: AuthService | None = None
         self._user: UserService | None = None
         self._workspace: WorkspaceService | None = None
         self._list: ListService | None = None
@@ -27,6 +29,12 @@ class App:
         if not self._started or self._system is None:
             raise AppNotStarted("App not started")
         return self._system
+
+    @property
+    def auth(self) -> AuthService:
+        if not self._started or self._auth is None:
+            raise AppNotStarted("App not started")
+        return self._auth
 
     @property
     def user(self) -> UserService:
@@ -64,6 +72,7 @@ class App:
         self._started = True
 
         self._system = SystemService(res.db)
+        self._auth = AuthService(res.db, self._config)
         self._user = UserService(res.db)
         self._workspace = WorkspaceService(res.db)
         self._list = ListService(res.db)

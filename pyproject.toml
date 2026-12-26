@@ -9,8 +9,10 @@ license-files = ["LICENSE"]
 authors = [{ name = "viraj-sh", email = "virajs45@proton.me" }]
 dependencies = [
     "aiosqlite>=0.22.1",
+    "argon2-cffi>=25.1.0",
     "email-validator>=2.4.0",
     "greenlet>=3.5.6",
+    "pwdlib>=0.4.2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",

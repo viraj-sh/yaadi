@@ -12,10 +12,9 @@ async def add(
     session: AsyncSession,
     *,
     email: str,
-    password_hash: str,
     username: str | None = None,
 ) -> UserRow:
-    row = UserRow(email=email, password_hash=password_hash, username=username)
+    row = UserRow(email=email, username=username)
     session.add(row)
     try:
         await session.flush()
@@ -52,14 +51,6 @@ async def update(session: AsyncSession, *, row: UserRow, values: dict) -> UserRo
         await session.flush()
     except IntegrityError as exc:
         raise UserAlreadyExists("a user with this email already exists") from exc
-    return row
-
-
-async def update_password(
-    session: AsyncSession, *, row: UserRow, password_hash: str
-) -> UserRow:
-    row.password_hash = password_hash
-    await session.flush()
     return row
 
 

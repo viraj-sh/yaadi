@@ -24,7 +24,7 @@ class UserRow(Base):
     email: Mapped[EmailStr] = mapped_column(
         String(256), index=True, unique=True, nullable=False
     )
-    password_hash: Mapped[str] = mapped_column(String(256), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(256), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
