@@ -5,6 +5,7 @@ from yaadi.core.auth import database as auth_database
 from yaadi.core.auth.errors import InvalidCredentials, InvalidSession, SignupDisabled
 from yaadi.core.auth.schema import AuthResult, LoginInput, RegisterInput, RegisterResult
 from yaadi.core.auth.security import (
+    _DUMMY_HASH,
     generate_token,
     hash_password,
     hash_token,
@@ -36,17 +37,15 @@ class AuthService:
             )
             user_row.password_hash = hash_password(data.password)
             await session.flush()
-            User.model_validate(user_row)
         return RegisterResult()
 
     async def login_password(self, data: LoginInput) -> AuthResult:
         async with self._db.session() as session:
             row = await user_database.get_by_email(session, email=data.email)
-            if (
-                row is None
-                or row.password_hash is None
-                or not verify_password(password=data.password, hash=row.password_hash)
-            ):
+            if row is None or row.password_hash is None:
+                verify_password(password=data.password, hash=_DUMMY_HASH)
+                raise InvalidCredentials("invalid email or password")
+            if not verify_password(password=data.password, hash=row.password_hash):
                 raise InvalidCredentials("invalid email or password")
             token = generate_token()
             now = self._now()

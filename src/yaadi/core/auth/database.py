@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import cast
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -73,7 +73,7 @@ async def delete_expired_sessions(
 ) -> int:
     result = await session.execute(
         delete(SessionRow).where(
-            SessionRow.expires_at <= now, SessionRow.last_seen_at <= idle_cutoff
+            or_(SessionRow.expires_at <= now, SessionRow.last_seen_at <= idle_cutoff)
         )
     )
     await session.flush()
