@@ -15,19 +15,19 @@ class ListService:
     def __init__(self, db: Database) -> None:
         self._db = db
 
-    async def create(self, data: ListCreate) -> List:
+    async def create(self,*, user_id: uuid.UUID, workspace_id: uuid.UUID, data: ListCreate) -> List:
         async with self._db.session() as session:
             if (
                 await workspace_get(
-                    session, user_id=data.user_id, workspace_id=data.workspace_id
+                    session, user_id=user_id, workspace_id=workspace_id
                 )
                 is None
             ):
-                raise WorkspaceNotFound(f"workspace {data.workspace_id} not found")
+                raise WorkspaceNotFound(f"workspace {workspace_id} not found")
             row = await database.add(
                 session,
-                user_id=data.user_id,
-                workspace_id=data.workspace_id,
+                user_id=user_id,
+                workspace_id=workspace_id,
                 list_name=data.name,
             )
         return List.model_validate(row)

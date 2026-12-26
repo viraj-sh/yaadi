@@ -3,8 +3,6 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from yaadi.core.clients import Database
-from yaadi.core.user.errors import UserNotFound
-from yaadi.core.user.model import UserRow
 from yaadi.core.workspace import database
 from yaadi.core.workspace.errors import WorkspaceNotFound
 from yaadi.core.workspace.model import WorkspaceRow
@@ -15,13 +13,11 @@ class WorkspaceService:
     def __init__(self, db: Database) -> None:
         self._db = db
 
-    async def create(self, data: WorkspaceCreate) -> Workspace:
+    async def create(self, *, user_id: uuid.UUID, data: WorkspaceCreate) -> Workspace:
         async with self._db.session() as session:
-            if await session.get(UserRow, data.user_id) is None:
-                raise UserNotFound(f"user {data.user_id} not found")
             row = await database.add(
                 session,
-                user_id=data.user_id,
+                user_id=user_id,
                 name=data.name,
                 description=data.description,
             )

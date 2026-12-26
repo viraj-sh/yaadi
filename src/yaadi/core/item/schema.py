@@ -20,9 +20,6 @@ class Item(BaseModel):
 
 
 class ItemCreate(BaseModel):
-    user_id: uuid.UUID
-    workspace_id: uuid.UUID
-    list_id: uuid.UUID
     name: str = Field(min_length=1, max_length=128)
     description: str | None = Field(default=None, max_length=1024)
     checked: bool = Field(default=False)

@@ -83,10 +83,10 @@ async def update(session: AsyncSession, *, row: ListRow, values: dict) -> ListRo
         setattr(row, key, value)
     try:
         await session.flush()
-    except IntegrityError:
+    except IntegrityError as exc:
         raise ListAlreadyExists(
             "a list with this name already exists in this workspace"
-        )
+        ) from exc
     return row
 
 

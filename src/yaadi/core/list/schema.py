@@ -16,8 +16,6 @@ class List(BaseModel):
 
 
 class ListCreate(BaseModel):
-    user_id: uuid.UUID
-    workspace_id: uuid.UUID
     name: str = Field(min_length=1, max_length=64)
 
 

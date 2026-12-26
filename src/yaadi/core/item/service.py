@@ -15,23 +15,23 @@ class ItemService:
     def __init__(self, db: Database) -> None:
         self._db = db
 
-    async def create(self, data: ItemCreate) -> Item:
+    async def create(self,*, user_id: uuid.UUID, workspace_id: uuid.UUID, list_id: uuid.UUID, data: ItemCreate) -> Item:
         async with self._db.session() as session:
             if (
                 await list_get(
                     session,
-                    user_id=data.user_id,
-                    workspace_id=data.workspace_id,
-                    list_id=data.list_id,
+                    user_id=user_id,
+                    workspace_id=workspace_id,
+                    list_id=list_id,
                 )
                 is None
             ):
-                raise ListNotFound(f"list {data.list_id} not found")
+                raise ListNotFound(f"list {list_id} not found")
             row = await database.add(
                 session,
-                user_id=data.user_id,
-                workspace_id=data.workspace_id,
-                list_id=data.list_id,
+                user_id=user_id,
+                workspace_id=workspace_id,
+                list_id=list_id,
                 item_name=data.name,
                 description=data.description,
                 checked=data.checked,
