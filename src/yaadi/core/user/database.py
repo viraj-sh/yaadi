@@ -34,16 +34,6 @@ async def get_by_email(session: AsyncSession, *, email: str) -> UserRow | None:
     return result.scalar_one_or_none()
 
 
-async def list_all(session: AsyncSession, *, limit: int, offset: int) -> list[UserRow]:
-    result: ScalarResult[UserRow] = await session.scalars(
-        select(UserRow)
-        .order_by(UserRow.created_at, UserRow.id)
-        .limit(limit)
-        .offset(offset)
-    )
-    return list(result.all())
-
-
 async def update(session: AsyncSession, *, row: UserRow, values: dict) -> UserRow:
     for key, value in values.items():
         setattr(row, key, value)

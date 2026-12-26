@@ -14,11 +14,5 @@ class User(BaseModel):
     updated_at: datetime
 
 
-class UserCreate(BaseModel):
-    email: EmailStr
-    username: str | None = Field(default=None, max_length=64)
-
-
 class UserUpdate(BaseModel):
     username: str | None = Field(default=None, max_length=64)
-    email: EmailStr | None = Field(default=None)

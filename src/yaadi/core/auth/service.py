@@ -106,3 +106,12 @@ class AuthService:
             return await auth_database.delete_expired_sessions(
                 session, now=now, idle_cutoff=idle_cutoff
             )
+
+    async def delete_account(self, user_id: uuid.UUID, password: str) -> None:
+        async with self._db.session() as session:
+            user_row = await user_database.get(session, user_id=user_id)
+            if not user_row or user_row.password_hash is None:
+                raise InvalidCredentials("invalid credentials")
+            if not verify_password(password, user_row.password_hash):
+                raise InvalidCredentials("invalid credentials")
+            await user_database.delete(session, row=user_row)
